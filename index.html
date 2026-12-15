@@ -1,0 +1,762 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Coco Evia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700;1,800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3f1ec;
+    --card:#fbfaf7;
+    --ink:#14161b;
+    --muted:rgba(20,22,27,.6);
+    --line:rgba(20,22,27,.14);
+    --red:#d42a1e;
+    --blue:#1f5ed6;
+    --board:#14161b;
+    --board-ink:#f3f1ec;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#0e1013;
+      --card:#16191e;
+      --ink:#ecebe6;
+      --muted:rgba(236,235,230,.6);
+      --line:rgba(236,235,230,.14);
+      --red:#ff5141;
+      --blue:#6b97ff;
+      --board:#1b1f25;
+      --board-ink:#ecebe6;
+      color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#0e1013;
+    --card:#16191e;
+    --ink:#ecebe6;
+    --muted:rgba(236,235,230,.6);
+    --line:rgba(236,235,230,.14);
+    --red:#ff5141;
+    --blue:#6b97ff;
+    --board:#1b1f25;
+    --board-ink:#ecebe6;
+    color-scheme:dark;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:'Barlow',system-ui,sans-serif;font-size:16px;line-height:1.5;
+    padding-left:max(16px, env(safe-area-inset-left,0px));
+    padding-right:max(16px, env(safe-area-inset-right,0px));
+    overflow-x:hidden;
+  }
+  .wrap{max-width:780px;margin:0 auto;}
+  /* iOS: stop the whole page from sliding sideways (overflow-x on body alone is ignored by iOS Safari) */
+  html,body{overflow-x:hidden;max-width:100%;}
+  @supports (overflow:clip){ html,body{overflow-x:clip;} }
+  body{position:relative;}
+  .strip{touch-action:pan-x pan-y;overscroll-behavior-x:contain;}
+  .certs{overflow:hidden;padding:2px;}
+
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;}
+  .display{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:-.5px;}
+
+  /* ---------- in-app banner ---------- */
+  .inapp-banner{
+    position:sticky;top:0;z-index:50;display:none;align-items:center;gap:10px;
+    margin:0 calc(-1 * max(16px, env(safe-area-inset-left,0px)));
+    background:var(--red);color:#fff;padding:10px 16px;font-size:13px;line-height:1.4;
+  }
+  .inapp-banner.show{display:flex;}
+  .inapp-banner .msg{flex:1;}
+  .inapp-banner button{
+    flex:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px;text-transform:uppercase;
+    background:#fff;color:var(--red);border:none;border-radius:2px;padding:7px 10px;cursor:pointer;
+  }
+  .inapp-banner .close{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:18px 0 10px;border-bottom:2px solid var(--ink);
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);
+  }
+  .season b{color:var(--red);font-weight:700;}
+  .lang-switch{display:flex;gap:0;border:1.5px solid var(--ink);}
+  .lang-opt{
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:1px;
+    background:transparent;color:var(--ink);border:none;padding:5px 10px;cursor:pointer;
+    transition:background .2s,color .2s;
+  }
+  .lang-opt + .lang-opt{border-left:1.5px solid var(--ink);}
+  .lang-opt.active{background:var(--ink);color:var(--paper);}
+
+  /* ---------- hero ---------- */
+  .hero{padding:26px 0 6px;position:relative;}
+  .bib{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+    color:var(--muted);margin-bottom:6px;
+    opacity:0;animation:fadeUp .5s .1s ease forwards;
+  }
+  .bib i{display:inline-block;width:9px;height:9px;background:var(--red);transform:skewX(-14deg);}
+  .bib i + i{background:var(--blue);margin-left:-4px;}
+  .hero h1{
+    margin:0;line-height:.9;font-size:clamp(52px, 15.5vw, 140px);
+    display:flex;flex-wrap:nowrap;gap:.22em;white-space:nowrap;
+  }
+  .hero h1 .row{display:flex;overflow:hidden;padding-right:.08em;}
+  .hero h1 .ch{
+    display:inline-block;transform:translateX(-110%) skewX(-12deg);opacity:0;
+    animation:slideIn .65s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .hero h1 .row:last-child{color:var(--red);}
+  .hero h1 .row{padding-right:0;}
+  @keyframes slideIn{to{transform:none;opacity:1;}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  .fullname{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--muted);
+    margin:12px 0 0;opacity:0;animation:fadeUp .6s .8s ease forwards;
+  }
+  .role{
+    font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:clamp(20px,5.6vw,30px);line-height:1.1;
+    text-transform:uppercase;margin:18px 0 6px;white-space:nowrap;
+    opacity:0;animation:fadeUp .6s .95s ease forwards;
+  }
+  .role-sub{color:var(--muted);font-size:16px;margin:0;max-width:44ch;opacity:0;animation:fadeUp .6s 1.05s ease forwards;}
+
+  /* ---------- slalom route ---------- */
+  .course{margin:26px 0 8px;opacity:0;animation:fadeUp .6s 1.15s ease forwards;}
+  .course-labels{
+    display:flex;justify-content:space-between;gap:12px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.5px;margin-bottom:8px;
+  }
+  .course-labels .to{color:var(--red);font-weight:700;text-align:right;}
+  .course svg{width:100%;height:56px;display:block;overflow:visible;}
+  .gate-r{stroke:var(--red);stroke-width:3;stroke-linecap:round;}
+  .gate-b{stroke:var(--blue);stroke-width:3;stroke-linecap:round;}
+  .track{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:820;stroke-dashoffset:820;
+    animation:draw 2s 1.3s cubic-bezier(.4,.1,.2,1) forwards;}
+  .track-ghost{fill:none;stroke:var(--line);stroke-width:2;stroke-dasharray:3 5;}
+  .skier{fill:var(--ink);offset-path:path('M4,28 C 60,28 70,8 120,8 S 180,48 240,48 S 300,8 360,8 S 420,48 480,48 S 540,8 600,8 S 660,48 720,48 S 780,28 796,28');
+    offset-distance:0%;animation:run 2s 1.3s cubic-bezier(.4,.1,.2,1) forwards;}
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  @keyframes run{to{offset-distance:100%;}}
+
+  /* ---------- film strip (carousel) ---------- */
+  .strip-wrap{margin:28px calc(-1 * max(16px, env(safe-area-inset-left,0px))) 0;position:relative;}
+  .strip{
+    display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding:0 max(16px, calc((100vw - 780px) / 2));scroll-padding:0 max(16px, calc((100vw - 780px) / 2));
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .strip::-webkit-scrollbar{display:none;}
+  .frame{
+    flex:none;height:clamp(300px, 68vw, 470px);scroll-snap-align:start;position:relative;
+    background:var(--line);overflow:hidden;
+  }
+  .frame.land{aspect-ratio:3/2;}
+  .frame.port{aspect-ratio:3/4;}
+  .frame.vid{aspect-ratio:9/16;}
+  .frame img,.frame video{width:100%;height:100%;object-fit:cover;display:block;}
+  .frame .tag{
+    position:absolute;left:0;bottom:0;background:var(--ink);color:var(--paper);
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:4px 7px;text-transform:uppercase;
+    pointer-events:none;
+  }
+  .frame.vid .tag{background:var(--red);color:#fff;top:0;bottom:auto;}
+  .strip-ctrl{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px max(16px, env(safe-area-inset-left,0px)) 0;max-width:812px;margin:0 auto;
+  }
+  .counter{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:1px;}
+  .counter b{color:var(--red);}
+  .progress{flex:1;height:2px;background:var(--line);position:relative;}
+  .progress span{position:absolute;left:0;top:0;bottom:0;background:var(--ink);width:0;transition:width .3s ease;}
+  .arrows{display:flex;gap:6px;}
+  .arrows button{
+    width:38px;height:38px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);
+    font-size:16px;cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s;
+  }
+  .arrows button:hover{background:var(--ink);color:var(--paper);}
+
+  /* ---------- sections ---------- */
+  section{padding:40px 0 34px;border-top:2px solid var(--ink);margin-top:34px;}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin:0 0 22px;}
+  .sec-num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);font-weight:700;}
+  .sec-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(28px,5.4vw,40px);text-transform:uppercase;line-height:1;margin:0;}
+  .reveal{transition:opacity .7s ease, transform .7s ease;}
+  .reveal.pre{opacity:0;transform:translateY(22px);}
+
+  /* ---------- trayectoria: start list ---------- */
+  .startlist{list-style:none;margin:0;padding:0;}
+  .startlist li{
+    display:grid;grid-template-columns:118px 1fr;gap:4px 18px;padding:14px 0;border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .startlist li:first-child{border-top:1px solid var(--line);}
+  .sl-year{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);padding-top:3px;}
+  .sl-year::before{content:'';display:inline-block;width:3px;height:12px;margin-right:9px;vertical-align:-1px;background:var(--red);}
+  .startlist li:nth-child(even) .sl-year::before{background:var(--blue);}
+  .sl-place{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;text-transform:uppercase;line-height:1.15;}
+  .sl-detail{grid-column:2;font-size:15px;color:var(--muted);}
+  .sl-detail .hl{color:var(--ink);font-weight:700;}
+  .sl-detail a{color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--red);}
+  .startlist li.next .sl-place{color:var(--red);}
+  @media (max-width:520px){
+    .startlist li{grid-template-columns:1fr;}
+    .sl-detail{grid-column:1;}
+  }
+
+  /* ---------- racing scoreboard ---------- */
+  .board{background:var(--board);color:var(--board-ink);padding:22px 20px 18px;}
+  .board-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:16px;margin-bottom:6px;}
+  .board-top .lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;opacity:.65;}
+  .board-big{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(34px,7vw,48px);line-height:1;color:#ffd84a;letter-spacing:-1px;}
+  .board-big small{font-size:13px;letter-spacing:.5px;opacity:.75;color:var(--board-ink);font-weight:400;margin-left:6px;}
+  .board-row{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.14);}
+  .board-row:last-child{border-bottom:none;}
+  .pos{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;color:#ffd84a;}
+  .ev{font-size:15px;line-height:1.4;}
+  .ev span{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;opacity:.6;letter-spacing:.3px;margin-top:1px;}
+
+  /* ---------- otto's boot room ---------- */
+  .obr-grid{display:grid;grid-template-columns:1fr 200px;gap:24px;align-items:start;}
+  .obr-photo{aspect-ratio:4/5;overflow:hidden;position:relative;}
+  .obr-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block;}
+  .obr-photo::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--red) 50%,var(--blue) 50%);}
+  .obr-name{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .obr-name .k{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);font-weight:700;}
+  .ig-mark{width:28px;height:28px;border-radius:50%;overflow:hidden;flex:none;display:block;transition:transform .2s;}
+  .ig-mark:hover{transform:scale(1.1);}
+  .ig-mark img{width:100%;height:100%;object-fit:cover;display:block;}
+  .obr h3{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:clamp(34px,6vw,48px);line-height:.92;margin:0 0 16px;}
+  .obr p{margin:0 0 10px;font-size:16px;}
+  .ig-link{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--red);}
+  .credential{
+    margin-top:14px;padding-top:12px;border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--blue);
+  }
+  @media (max-width:560px){
+    .obr-grid{grid-template-columns:1fr;}
+    .obr-photo{width:150px;order:-1;}
+  }
+
+  /* ---------- languages ---------- */
+  .langs{display:block;}
+  .lang{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);}
+  .lang:first-child{border-top:1px solid var(--line);}
+  .lang-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:21px;text-transform:uppercase;}
+  .meter{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+  .meter i{height:10px;background:var(--line);transform:skewX(-14deg);}
+  .meter i.on{background:var(--ink);}
+  .lang-level{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:right;}
+
+  /* ---------- certifications ---------- */
+  .certs{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;}
+  .cert{perspective:1400px;min-height:224px;}
+  .cert-inner{position:relative;width:100%;height:100%;min-height:224px;transition:transform .6s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;}
+  .cert.flip:hover .cert-inner{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1.5px solid var(--ink);}
+  .front{display:flex;flex-direction:column;}
+  .front .band{background:var(--ink);color:var(--paper);padding:9px 12px;display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;font-weight:700;}
+  .cert:nth-child(even) .front .band{background:var(--blue);color:#fff;}
+  .band .hint{opacity:.7;font-weight:400;}
+  .front .body{padding:12px 12px 14px;display:flex;flex-direction:column;flex:1;}
+  .front .lvl{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:46px;line-height:.9;margin:2px 0 8px;text-transform:uppercase;}
+  .front .what{font-weight:600;font-size:14.5px;line-height:1.3;}
+  .front .org-full{font-size:11.5px;color:var(--muted);line-height:1.35;margin-top:auto;padding-top:10px;}
+  .back{transform:rotateY(180deg);overflow:hidden;background:#fff;display:flex;align-items:center;}
+  .back img{width:100%;height:100%;object-fit:contain;display:block;background:#fff;}
+  @media (hover:none){
+    .cert.flip:hover .cert-inner{transform:none;}
+    .cert.flip.flipped .cert-inner{transform:rotateY(180deg);}
+  }
+
+  /* ---------- reviews ---------- */
+  .rating{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:-8px 0 0;}
+  .rating .score{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:54px;line-height:1;}
+  .rating .stars{color:var(--red);letter-spacing:2px;font-size:18px;}
+  .sm-link{display:inline-block;margin-top:-6px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--red);}
+  .reviews-strip{
+    position:relative;left:50%;margin-left:-50vw;width:100vw;overflow:hidden;
+    padding:20px 0 26px;margin-top:0;
+  }
+  section.rev-sec{padding-bottom:0;}
+  .rev-sec .sec-head{margin-bottom:0;}
+  .reviews-track{display:flex;gap:12px;width:max-content;animation:scrollX 55s linear infinite;padding-left:12px;}
+  .reviews-strip:hover .reviews-track{animation-play-state:paused;}
+  .rv{
+    flex:none;width:320px;background:var(--card);border:1.5px solid var(--ink);padding:16px 18px 14px;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .rv q{quotes:none;font-size:15.5px;line-height:1.5;flex:1;}
+  .rv .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);}
+  .rv .meta .lg{border:1px solid var(--line);padding:1px 5px;}
+  @keyframes scrollX{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  @media (max-width:560px){ .rv{width:260px;} }
+
+  /* ---------- footer ---------- */
+  footer{border-top:2px solid var(--ink);margin-top:20px;padding:30px 0 40px;}
+  .finish{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--red);font-weight:700;margin:0 0 14px;}
+  .contact a{
+    display:block;width:fit-content;max-width:100%;overflow-wrap:anywhere;
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(26px,6vw,38px);line-height:1.15;
+    color:var(--ink);text-decoration:none;text-transform:none;
+  }
+  .contact a:hover{color:var(--red);}
+  .email-row{display:flex;align-items:center;gap:12px;flex-wrap:nowrap;}
+  .email-row #mailLink{font-size:clamp(19px,5.4vw,38px);white-space:nowrap;min-width:0;}
+  .copy-btn{flex:none;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;background:transparent;color:var(--ink);border:1.5px solid var(--ink);padding:7px 11px;cursor:pointer;transition:background .2s,color .2s;}
+  .copy-btn:hover{background:var(--ink);color:var(--paper);}
+  .ms-cta{font-family:'Barlow',system-ui,sans-serif;font-size:16px;font-weight:700;color:var(--red);text-decoration:none;}
+  .ms-cta:hover{text-decoration:underline;}
+  .hero-cta{margin:22px 0 0;opacity:0;animation:fadeUp .6s 1.15s ease forwards;}
+  .foot-cta{margin-top:22px;}
+  .wa-ico{width:.95em;height:.95em;vertical-align:-.12em;margin-right:.3em;}
+  .nw{white-space:nowrap;}
+  @media (max-width:560px){ .contact .wa-hint,.contact-line .wa-hint{display:block;margin-left:0;margin-top:2px;} }
+  .phone-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+  .contact a.call-btn{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:400;line-height:1.2;letter-spacing:1px;text-transform:uppercase;padding:7px 11px;}
+  .contact a.call-btn:hover{color:var(--paper);}
+  .wa-hint{font-size:12.5px;font-weight:500;opacity:.65;margin-left:.5em;letter-spacing:.3px;white-space:nowrap;}
+  .direct{margin:0 0 14px;max-width:46ch;line-height:1.5;}
+  footer .direct{font-size:16px;color:var(--ink);max-width:none;white-space:nowrap;}
+  .hero-cta,.foot-cta{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;}
+  .sm-2{font-family:'Barlow',system-ui,sans-serif;font-size:14.5px;color:var(--muted);text-decoration:none;}
+  .sm-2:hover{text-decoration:underline;}
+  .sl-detail a.ms{font-weight:700;}
+  @media (prefers-reduced-motion: reduce){.hero-cta{animation:none;opacity:1;}}
+  .foot-note{margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);letter-spacing:.5px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .hero h1 .ch,.bib,.fullname,.role,.role-sub,.course{animation:none;opacity:1;transform:none;}
+    .track{animation:none;stroke-dashoffset:0;}
+    .skier{animation:none;offset-distance:100%;}
+    .reveal.pre{opacity:1;transform:none;}
+    .cert-inner{transition:none;}
+    .reviews-track{animation:none;}
+    .reviews-strip{overflow-x:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="inapp-banner" id="inappBanner">
+  <span class="msg" data-en="You're viewing this inside another app &mdash; videos may not play. Copy the link and open it in Safari or Chrome." data-it="Stai guardando questa pagina dentro un&rsquo;altra app &mdash; i video potrebbero non funzionare. Copia il link e aprilo in Safari o Chrome.">Est&aacute;s viendo esto adentro de otra app &mdash; los videos pueden no andar. Copi&aacute; el link y abrilo en Safari o Chrome.</span>
+  <button type="button" id="inappCopyBtn" data-en="Copy link" data-it="Copia link">Copiar link</button>
+  <button type="button" class="close" id="inappCloseBtn" aria-label="Cerrar">&times;</button>
+</div>
+
+<div class="wrap">
+
+  <div class="topbar">
+    <span class="season">Season 26/27 &middot; <b>Cortina d&rsquo;Ampezzo</b></span>
+    <div class="lang-switch" role="group" aria-label="Idioma / Language">
+      <button class="lang-opt active" data-lang="es" type="button">ES</button>
+      <button class="lang-opt" data-lang="en" type="button">EN</button>
+      <button class="lang-opt" data-lang="it" type="button">IT</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="bib"><i></i><i></i> <span data-en="Ski instructor &amp; coach" data-it="Maestro e allenatore di sci">Instructor y entrenador de esqu&iacute;</span></div>
+    <h1 class="display" id="heroName" aria-label="Coco Evia"></h1>
+    <p class="fullname">Enrique &ldquo;Coco&rdquo; Evia Roca</p>
+    <p class="role" data-en="Alpine Ski Instructor" data-it="Maestro di sci alpino">Instructor de esqu&iacute; alpino</p>
+    <p class="role-sub" data-en="Private lessons for all ages and levels. Coach with 20+ years of experience and former Argentine National Team racer." data-it="Lezioni private per tutte le et&agrave; e tutti i livelli. Allenatore con pi&ugrave; di 20 anni di esperienza ed ex atleta della Nazionale Argentina.">Clases privadas para todas las edades y niveles. Entrenador con m&aacute;s de 20 a&ntilde;os de experiencia y ex corredor del Equipo Nacional Argentino.</p>
+
+  </header>
+</div>
+
+<div class="strip-wrap" id="strip">
+  <div class="strip" id="stripTrack">
+    <div class="frame port"><img src="images/sunset.jpg" alt="Coco Evia al atardecer en la cumbre de Cerro Catedral"></div>
+    <div class="frame vid"><video src="videos/reel.mp4" poster="images/reel-poster.jpg" muted playsinline controls preload="metadata"></video><span class="tag">&#9654; Reel</span></div>
+    <div class="frame port"><img src="images/group.jpg" alt="Grupo de alumnos con Coco en Cerro Catedral"></div>
+    <div class="frame land"><img src="images/gs-green.jpg" alt="Coco Evia en un gigante entre puertas verdes"></div>
+    <div class="frame land"><img src="images/coaching.jpg" alt="Coco Evia dando una clase a dos alumnos"></div>
+    <div class="frame port"><img src="images/summit.jpg" alt="Alumnos en la cumbre de Cerro Catedral mirando el lago"></div>
+    <div class="frame land"><img src="images/slalom.jpg" alt="Coco Evia en slalom, Copa Sudamericana"></div>
+  </div>
+  <div class="strip-ctrl">
+    <span class="counter"><b id="cur">01</b> / <span id="tot">08</span></span>
+    <div class="progress"><span id="prog"></span></div>
+    <div class="arrows">
+      <button type="button" id="prev" aria-label="Anterior">&larr;</button>
+      <button type="button" id="next" aria-label="Siguiente">&rarr;</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="reveal">
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title" data-en="Journey" data-it="Percorso">Trayectoria</h2></div>
+    <ul class="startlist">
+      <li>
+        <span class="sl-year">2004 &ndash; 2016</span>
+        <span class="sl-place" data-en="Patagonia, Argentina" data-it="Patagonia, Argentina">Patagonia, Argentina</span>
+        <span class="sl-detail" data-en="Race coach (U12&ndash;U21) at Club Lacar, Club Argentino de Esqu&iacute; and Federaci&oacute;n Rionegrina." data-it="Allenatore agonistico (U12&ndash;U21) allo Club Lacar, Club Argentino de Esqu&iacute; e Federaci&oacute;n Rionegrina.">Entrenador de competici&oacute;n (U12&ndash;U21) en Club Lacar, Club Argentino de Esqu&iacute; y Federaci&oacute;n Rionegrina.</span>
+      </li>
+      <li>
+        <span class="sl-year">2005 &ndash; 2016</span>
+        <span class="sl-place" data-en="Italy &middot; France &middot; Andorra" data-it="Italia &middot; Francia &middot; Andorra">Italia &middot; Francia &middot; Andorra</span>
+        <span class="sl-detail" data-en="Instructor in Madonna di Campiglio and Soldeu&ndash;El Tarter. Training camps in Madonna di Campiglio and Courchevel." data-it="Maestro a Madonna di Campiglio e a Soldeu&ndash;El Tarter. Raduni di allenamento a Madonna di Campiglio e Courchevel.">Instructor en Madonna di Campiglio y Soldeu&ndash;El Tarter. Campos de entrenamiento en Madonna di Campiglio y Courchevel.</span>
+      </li>
+      <li>
+        <span class="sl-year">2017 &ndash; 2019</span>
+        <span class="sl-place" data-en="Aspen, Colorado (USA)" data-it="Aspen, Colorado (USA)">Aspen, Colorado (EEUU)</span>
+        <span class="sl-detail" data-en="Instructor at Aspen Skiing Company." data-it="Maestro presso Aspen Skiing Company.">Instructor en Aspen Skiing Company.</span>
+      </li>
+      <li>
+        <span class="sl-year" data-en="Since 2017" data-it="Dal 2017">Desde 2017</span>
+        <span class="sl-place">Bariloche, Argentina</span>
+        <span class="sl-detail" data-en='Independent instructor at Cerro Catedral, on <a href="https://www.snowmatch.pro/es/profile/21/" target="_blank" rel="noopener">Snowmatch</a>. <strong class="hl">Argentine National Team coach, 2020.</strong>' data-it='Maestro indipendente a Cerro Catedral, su <a href="https://www.snowmatch.pro/es/profile/21/" target="_blank" rel="noopener">Snowmatch</a>. <strong class="hl">Allenatore della Nazionale Argentina, 2020.</strong>'>Instructor independiente en Cerro Catedral, en <a href="https://www.snowmatch.pro/es/profile/21/" target="_blank" rel="noopener">Snowmatch</a>. <strong class="hl">Entrenador del Equipo Nacional Argentino, 2020.</strong></span>
+      </li>
+      <li class="next">
+        <span class="sl-year" data-en="2026 &middot; next" data-it="2026 &middot; prossima stagione">2026 &middot; pr&oacute;xima</span>
+        <span class="sl-place" data-en="Cortina d&rsquo;Ampezzo, Italy" data-it="Cortina d&rsquo;Ampezzo, Italia">Cortina d&rsquo;Ampezzo, Italia</span>
+        <span class="sl-detail" data-en="Independent instructor, December to March." data-it="Maestro indipendente, da dicembre a marzo.">Instructor independiente, de diciembre a marzo.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="reveal">
+    <div class="obr-grid">
+      <div class="obr">
+        <div class="obr-name">
+          <span class="k">Otto&rsquo;s Boot Room</span>
+          <a class="ig-mark" href="https://www.instagram.com/ottosbootroom" target="_blank" rel="noopener" aria-label="Otto's Boot Room en Instagram"><img src="images/otto-mark.png" alt="Otto's Boot Room"></a>
+        </div>
+        <h3 data-en="Bootfitting." data-it="Bootfitting<br>su misura.">Bootfitting hecho<br>a medida.</h3>
+        <p data-en="Co-founder of the bootfitting and boot alignment workshop at the base of Cerro Catedral." data-it="Cofondatore del laboratorio di bootfitting e allineamento scarponi alla base di Cerro Catedral.">Cofundador del taller de bootfitting y alineaci&oacute;n de botas en la base de Cerro Catedral.</p>
+        <p data-en='Custom fitting and tailor-made insoles.<br><a class="ig-link" href="https://www.instagram.com/ottosbootroom" target="_blank" rel="noopener">@ottosbootroom</a>' data-it='Adattamento personalizzato e plantari su misura.<br><a class="ig-link" href="https://www.instagram.com/ottosbootroom" target="_blank" rel="noopener">@ottosbootroom</a>'>Ajuste personalizado y plantillas hechas a medida.<br><a class="ig-link" href="https://www.instagram.com/ottosbootroom" target="_blank" rel="noopener">@ottosbootroom</a></p>
+      </div>
+      <div class="obr-photo"><img src="images/obr-portrait.jpg" alt="Coco Evia en Otto&rsquo;s Boot Room" style="object-position:50% 10%;"></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title" data-en="Languages" data-it="Lingue">Idiomas</h2></div>
+    <div class="langs">
+      <div class="lang">
+        <span class="lang-name" data-en="Spanish" data-it="Spagnolo">Espa&ntilde;ol</span>
+        <span class="lang-level" data-en="Native" data-it="Madrelingua">Nativo</span>
+      </div>
+      <div class="lang">
+        <span class="lang-name" data-en="Italian" data-it="Italiano">Italiano</span>
+        <span class="lang-level" data-en="Fluent" data-it="Fluente">Fluido</span>
+      </div>
+      <div class="lang">
+        <span class="lang-name" data-en="English" data-it="Inglese">Ingl&eacute;s</span>
+        <span class="lang-level" data-en="Advanced &middot; FCE" data-it="Avanzato &middot; FCE">Avanzado &middot; FCE</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title" data-en="Certifications" data-it="Certificazioni">Certificaciones</h2></div>
+    <div class="certs">
+      <div class="cert flip">
+        <div class="cert-inner">
+          <div class="face front">
+            <div class="band"><span>AADIDESS</span><span class="hint">&#8635;</span></div>
+            <div class="body">
+              <div class="lvl">IV</div>
+              <div class="what" data-en="National Ski Instructor" data-it="Maestro di sci nazionale">Instructor Nacional de Esqu&iacute;</div>
+              <div class="org-full" data-en="Argentine Association of Ski, Snowboard and Ski Patrol Instructors" data-it="Associazione Argentina dei Maestri di Sci, Snowboard e Soccorritori">Asociaci&oacute;n Argentina de Instructores de Esqu&iacute;, Snowboard y Pisteros Socorristas</div>
+            </div>
+          </div>
+          <div class="face back"><img src="images/cert-aadidess.jpg" alt="Credencial AADIDESS de Enrique Evia y Roca" loading="lazy"></div>
+        </div>
+      </div>
+      <div class="cert flip">
+        <div class="cert-inner">
+          <div class="face front">
+            <div class="band"><span>ISIA</span><span class="hint">&#8635;</span></div>
+            <div class="body">
+              <div class="lvl">Card</div>
+              <div class="what">International Snow Sports Instructor</div>
+              <div class="org-full">International Ski Instructors Association</div>
+            </div>
+          </div>
+          <div class="face back"><img src="images/cert-isia.jpg" alt="ISIA Card de Enrique Evia y Roca" loading="lazy"></div>
+        </div>
+      </div>
+      <div class="cert">
+        <div class="cert-inner">
+          <div class="face front">
+            <div class="band"><span>AADIDESS &middot; FASA</span></div>
+            <div class="body">
+              <div class="lvl" data-en="Coach" data-it="Coach">Coach</div>
+              <div class="what" data-en="National Ski Coach" data-it="Allenatore nazionale di sci">Entrenador Nacional de Esqu&iacute;</div>
+              <div class="org-full" data-en="Federaci&oacute;n Argentina de Ski y Andinismo" data-it="Federaci&oacute;n Argentina de Ski y Andinismo">Federaci&oacute;n Argentina de Ski y Andinismo</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cert">
+        <div class="cert-inner">
+          <div class="face front">
+            <div class="band"><span>FIS</span></div>
+            <div class="body">
+              <div class="lvl">TD</div>
+              <div class="what" data-en="Technical Delegate" data-it="Delegato tecnico">Delegado T&eacute;cnico</div>
+              <div class="org-full">F&eacute;d&eacute;ration Internationale de Ski</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal rev-sec">
+    <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title" data-en="What my students say" data-it="Cosa dicono i miei allievi">Lo que dicen mis alumnos</h2></div>
+  </section>
+</div>
+
+<div class="reviews-strip">
+  <div class="reviews-track" id="reviewsTrack">
+    <div class="rv"><q>&Egrave; un genio, &egrave; lo sciatore pi&ugrave; veloce della montagna, si notano i suoi anni come corridore. Grazie, Coco</q><div class="meta"><span>Daniel M. &middot; Snowmatch</span><span class="lg">IT</span></div></div>
+    <div class="rv"><q>Booked Coco for our kids and it was perfect. Safe, fun and very professional.</q><div class="meta"><span>Sonia &middot; Snowmatch</span><span class="lg">EN</span></div></div>
+    <div class="rv"><q>Recomiendo que esqu&iacute;en con Coco y se ajusten sus botas, me cambi&oacute; la esquiada, &iexcl;un antes y un despu&eacute;s!</q><div class="meta"><span>Amanda &middot; Snowmatch</span><span class="lg">ES</span></div></div>
+    <div class="rv"><q>Lezione fantastica con Coco! Spiegazioni chiare e tanta pazienza.</q><div class="meta"><span>Luc&iacute;a &middot; Snowmatch</span><span class="lg">IT</span></div></div>
+    <div class="rv"><q>Best ski day with Coco, fixed old habits.</q><div class="meta"><span>Evie &middot; Snowmatch</span><span class="lg">EN</span></div></div>
+    <div class="rv"><q>Muy claro y paciente, &iexcl;mejor&eacute; much&iacute;simo! S&uacute;per recomendado esquiar con Coco.</q><div class="meta"><span>Alberto &middot; Snowmatch</span><span class="lg">ES</span></div></div>
+    <div class="rv"><q>Consiglio Coco a tutti. Adatta la lezione al livello e ti mette subito a tuo agio.</q><div class="meta"><span>Jonathan &middot; Snowmatch</span><span class="lg">IT</span></div></div>
+    <div class="rv"><q>Clase en familia con Coco 10/10. Los chicos se divirtieron y aprendieron de verdad.</q><div class="meta"><span>Lucia &middot; Snowmatch</span><span class="lg">ES</span></div></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <footer>
+    <p class="direct" data-en="Questions and direct bookings via WhatsApp, phone or email." data-it="Domande e prenotazioni dirette su WhatsApp, telefono o email.">Consultas y reservas directas por WhatsApp, tel&eacute;fono o mail.</p>
+    <div class="contact">
+      <div class="phone-row"><a href="https://wa.me/393318633358" target="_blank" rel="noopener" aria-label="WhatsApp +39 331 863 3358"><span class="nw"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.3 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-1.7-.8-2.8-1.7-3.8-3.4-.3-.5.3-.4.8-1.3.1-.2 0-.3 0-.5l-.9-2.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.5-.3z"/></svg>+39&nbsp;331&nbsp;863&nbsp;3358</span><span class="wa-hint" data-en="Italy &middot; WhatsApp &amp; calls &rarr;" data-it="Italia &middot; WhatsApp e chiamate &rarr;">Italia &middot; WhatsApp y llamadas &rarr;</span></a><a class="copy-btn call-btn" href="tel:+393318633358" data-en="Call" data-it="Chiama">Llamar</a></div>
+      <a href="https://wa.me/5492944207005" target="_blank" rel="noopener" aria-label="WhatsApp +54 9 294 420-7005"><span class="nw"><svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M17.3 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-1.7-.8-2.8-1.7-3.8-3.4-.3-.5.3-.4.8-1.3.1-.2 0-.3 0-.5l-.9-2.1c-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.5-.3z"/></svg>+54&nbsp;9&nbsp;294&nbsp;420&#8209;7005</span><span class="wa-hint" data-en="Argentina &middot; WhatsApp &rarr;" data-it="Argentina &middot; WhatsApp &rarr;">Argentina &middot; WhatsApp &rarr;</span></a>
+      <div class="email-row">
+        <a href="mailto:enriqueevia@gmail.com" id="mailLink">enriqueevia@gmail.com</a>
+        <button type="button" class="copy-btn" id="copyMailBtn" data-en="Copy email" data-it="Copia email" data-copied-es="&iexcl;Copiado!" data-copied-en="Copied!" data-copied-it="Copiato!">Copiar mail</button>
+      </div>
+    </div>
+    <div class="foot-note">Bariloche, ARG &rarr; Cortina d&rsquo;Ampezzo, ITA</div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- hero name: letters slide in like a skier out of the gate ----
+  var h1 = document.getElementById('heroName');
+  var n = 0;
+  ['COCO','EVIA'].forEach(function(word){
+    var row = document.createElement('span'); row.className = 'row'; row.setAttribute('aria-hidden','true');
+    word.split('').forEach(function(c){
+      var s = document.createElement('span'); s.className = 'ch'; s.textContent = c;
+      s.style.animationDelay = (0.15 + n * 0.06) + 's'; n++;
+      row.appendChild(s);
+    });
+    h1.appendChild(row);
+  });
+
+  // ---- reviews: duplicate for seamless loop ----
+  var rt = document.getElementById('reviewsTrack');
+  Array.prototype.slice.call(rt.children).forEach(function(c){
+    var d = c.cloneNode(true); d.setAttribute('aria-hidden','true'); rt.appendChild(d);
+  });
+
+  // ---- in-app browser banner ----
+  (function(){
+    var banner = document.getElementById('inappBanner');
+    var ua = navigator.userAgent || '';
+    if (!/Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|TikTok|musical_ly|WhatsApp|Twitter/i.test(ua)) return;
+    banner.classList.add('show');
+    document.getElementById('inappCloseBtn').addEventListener('click', function(){ banner.classList.remove('show'); });
+    var btn = document.getElementById('inappCopyBtn');
+    btn.addEventListener('click', function(){
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function(){
+        var o = btn.textContent; btn.textContent = '✓'; setTimeout(function(){ btn.textContent = o; }, 1600);
+      }).catch(function(){});
+    });
+  })();
+
+  // ---- email copy (execCommand first: works on iOS and inside the artifact frame) ----
+  (function(){
+    var btn = document.getElementById('copyMailBtn'), address = 'enriqueevia@gmail.com';
+    function legacy(){
+      var ta = document.createElement('textarea'); ta.value = address; ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px;';
+      document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, address.length);
+      var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta); return ok;
+    }
+    function done(){
+      var lang = document.documentElement.lang || 'es', orig = btn.innerHTML;
+      btn.textContent = btn.getAttribute('data-copied-' + lang) || btn.getAttribute('data-copied-es');
+      setTimeout(function(){ btn.innerHTML = orig; }, 1800);
+    }
+    btn.addEventListener('click', function(){
+      if (legacy()) { done(); return; }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(address).then(done).catch(function(){});
+    });
+  })();
+
+  // ---- language switch ----
+  (function(){
+    var opts = document.querySelectorAll('.lang-opt');
+    var nodes = document.querySelectorAll('[data-en]');
+    nodes.forEach(function(el){ el.dataset.es = el.innerHTML; });
+    opts.forEach(function(o){
+      o.addEventListener('click', function(){
+        var lang = o.dataset.lang;
+        nodes.forEach(function(el){ el.innerHTML = el.dataset[lang] || el.dataset.es; });
+        opts.forEach(function(x){ x.classList.toggle('active', x === o); });
+        document.documentElement.lang = lang;
+      });
+    });
+  })();
+
+  // ---- reveal on scroll ----
+  var items = document.querySelectorAll('.reveal');
+  if (!reduced && 'IntersectionObserver' in window){
+    items.forEach(function(it){ it.classList.add('pre'); });
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.remove('pre'); io.unobserve(e.target); } });
+    }, {threshold:.12});
+    items.forEach(function(it){ io.observe(it); });
+    setTimeout(function(){ items.forEach(function(it){ it.classList.remove('pre'); }); }, 4000);
+  }
+
+  // ---- cert flip on touch ----
+  document.querySelectorAll('.cert.flip').forEach(function(c){
+    c.addEventListener('click', function(){ if (matchMedia('(hover:none)').matches) c.classList.toggle('flipped'); });
+  });
+
+  // ---- film strip ----
+  var track = document.getElementById('stripTrack');
+  var frames = track.querySelectorAll('.frame');
+  var cur = document.getElementById('cur'), prog = document.getElementById('prog');
+  document.getElementById('tot').textContent = String(frames.length).padStart(2,'0');
+  function idx(){
+    var x = track.scrollLeft, base = frames[0].offsetLeft, best = 0, d = Infinity;
+    frames.forEach(function(f,i){ var dd = Math.abs(f.offsetLeft - base - x); if (dd < d){ d = dd; best = i; } });
+    if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) best = frames.length - 1;
+    return best;
+  }
+  function update(){
+    var i = idx();
+    cur.textContent = String(i+1).padStart(2,'0');
+    prog.style.width = ((i+1)/frames.length*100) + '%';
+  }
+  function go(i){
+    i = Math.max(0, Math.min(frames.length-1, i));
+    track.scrollTo({left: frames[i].offsetLeft - frames[0].offsetLeft, behavior: reduced ? 'auto' : 'smooth'});
+  }
+  track.addEventListener('scroll', function(){ window.requestAnimationFrame(update); }, {passive:true});
+  document.getElementById('prev').addEventListener('click', function(){ stopAuto(); go(idx()-1); });
+  document.getElementById('next').addEventListener('click', function(){ stopAuto(); go(idx()+1); });
+  track.addEventListener('pointerdown', stopAuto);
+  track.addEventListener('wheel', stopAuto, {passive:true});
+  update();
+
+  // autoplay through the strip until the viewer touches it
+  var auto = null;
+  function stopAuto(){ clearInterval(auto); auto = null; }
+  if (!reduced){
+    auto = setInterval(function(){
+      var v = track.querySelector('video');
+      if (v && !v.paused) return; // let the reel play
+      var i = idx(); go(i >= frames.length-1 ? 0 : i+1);
+    }, 4200);
+  }
+
+  // ---- iPhone/Safari-safe video loading ----
+  // Safari plays <video> through a separate media loader that needs HTTP Range support
+  // and the page's own cookies; on hosted artifacts that can fail. So on Apple devices
+  // (or on any load error) we fetch the file ourselves and play it from memory:
+  // first as a blob: URL, and if that is refused, as a data: URL.
+  var IS_APPLE = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1) ||
+    (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|FxiOS|Android/.test(navigator.userAgent));
+  function robustVideo(v, onReady){
+    var orig = v.getAttribute('src'), stage = 0, bytes = null;
+    v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+    function getBytes(){
+      if (bytes) return Promise.resolve(bytes);
+      return fetch(orig, {credentials:'include'}).then(function(r){
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.arrayBuffer();
+      }).then(function(b){ bytes = b; return b; });
+    }
+    function swap(src){
+      v.src = src; v.load();
+      v.addEventListener('loadeddata', function once(){ v.removeEventListener('loadeddata', once); if (onReady) onReady(v); });
+    }
+    function tryBlob(){
+      if (stage > 0) return; stage = 1;
+      getBytes().then(function(b){
+        swap(URL.createObjectURL(new Blob([b], {type:'video/mp4'})));
+      }).catch(function(){ stage = 1; tryData(); });
+    }
+    function tryData(){
+      if (stage > 1) return; stage = 2;
+      getBytes().then(function(b){
+        return new Promise(function(res, rej){
+          var fr = new FileReader();
+          fr.onload = function(){ res(fr.result); }; fr.onerror = rej;
+          fr.readAsDataURL(new Blob([b], {type:'video/mp4'}));
+        });
+      }).then(swap).catch(function(){});
+    }
+    v.addEventListener('error', function(){ if (stage === 0) tryBlob(); else if (stage === 1) tryData(); });
+    if (IS_APPLE) tryBlob();
+  }
+
+  // play the reel muted while it's in view
+  var vid = track.querySelector('video');
+  var vidVisible = false;
+  if (vid) robustVideo(vid, function(v){ if (vidVisible){ var p = v.play(); if (p && p.catch) p.catch(function(){}); } });
+  if (vid && 'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        vidVisible = e.intersectionRatio > .6;
+        if (vidVisible){ var p = vid.play(); if (p && p.catch) p.catch(function(){}); }
+        else if (!vid.paused) vid.pause();
+      });
+    }, {root:track, threshold:[0,.6,1]}).observe(vid);
+    vid.addEventListener('ended', function(){ if (auto) go(idx()+1); });
+  }
+
+  // ---- keep the direct-contact sentence on one line (shrink a little if needed) ----
+  (function(){
+    var el = document.querySelector('footer .direct');
+    if (!el) return;
+    function fit(){
+      el.style.fontSize = ''; el.style.whiteSpace = 'nowrap';
+      var size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth && size > 12.5){ size -= .5; el.style.fontSize = size + 'px'; }
+      if (el.scrollWidth > el.clientWidth) el.style.whiteSpace = 'normal';
+    }
+    fit();
+    window.addEventListener('resize', fit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    document.querySelectorAll('.lang-opt').forEach(function(o){ o.addEventListener('click', function(){ setTimeout(fit, 0); }); });
+  })();
+})();
+</script>
+</body>
+</html>
+
+</body></html>
