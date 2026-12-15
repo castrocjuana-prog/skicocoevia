@@ -646,37 +646,54 @@
     c.addEventListener('click', function(){ if (matchMedia('(hover:none)').matches) c.classList.toggle('flipped'); });
   });
 
-  // ---- film strip ----
+  // ---- film strip (loops: a copy of all frames on each side) ----
   var track = document.getElementById('stripTrack');
+  var orig = Array.prototype.slice.call(track.querySelectorAll('.frame'));
+  var N = orig.length;
+  function cloneFrame(f){
+    var c = f.cloneNode(true); c.setAttribute('aria-hidden','true'); c.classList.add('clone');
+    var v = c.querySelector('video');
+    if (v){ var im = document.createElement('img'); im.src = v.getAttribute('poster'); im.alt = ''; v.parentNode.replaceChild(im, v); }
+    return c;
+  }
+  orig.slice().reverse().forEach(function(f){ track.insertBefore(cloneFrame(f), track.firstChild); });
+  orig.forEach(function(f){ track.appendChild(cloneFrame(f)); });
   var frames = track.querySelectorAll('.frame');
+  track.style.padding = '0'; track.style.scrollPadding = '0';
   var cur = document.getElementById('cur'), prog = document.getElementById('prog');
-  document.getElementById('tot').textContent = String(frames.length).padStart(2,'0');
+  document.getElementById('tot').textContent = String(N).padStart(2,'0');
   function idx(){
     var c = track.scrollLeft + track.clientWidth / 2, best = 0, d = Infinity;
     frames.forEach(function(f,i){ var dd = Math.abs(f.offsetLeft + f.offsetWidth / 2 - c); if (dd < d){ d = dd; best = i; } });
     return best;
   }
+  function center(f){ return f.offsetLeft + f.offsetWidth / 2 - track.clientWidth / 2; }
   function update(){
-    var i = idx();
+    var i = idx() % N;
     cur.textContent = String(i+1).padStart(2,'0');
-    prog.style.width = ((i+1)/frames.length*100) + '%';
+    prog.style.width = ((i+1)/N*100) + '%';
   }
   function go(i){
     i = Math.max(0, Math.min(frames.length-1, i));
-    var f = frames[i];
-    track.scrollTo({left: f.offsetLeft + f.offsetWidth / 2 - track.clientWidth / 2, behavior: reduced ? 'auto' : 'smooth'});
+    track.scrollTo({left: center(frames[i]), behavior: reduced ? 'auto' : 'smooth'});
   }
-  // center the first and last frame: side padding = half the free space
-  function pad(){
-    var w = track.clientWidth, last = frames[frames.length-1];
-    track.style.paddingLeft = Math.max(16, (w - frames[0].offsetWidth) / 2) + 'px';
-    track.style.paddingRight = Math.max(16, (w - last.offsetWidth) / 2) + 'px';
-    track.style.scrollPadding = '0';
+  // when we stop on a copy, jump (invisibly) to the same frame in the middle set
+  var settle = null;
+  function wrap(){
+    var i = idx();
+    if (i < N || i >= 2*N){
+      var j = (i % N) + N;
+      track.style.scrollSnapType = 'none';
+      track.scrollLeft += frames[j].offsetLeft - frames[i].offsetLeft;
+      track.offsetWidth; track.style.scrollSnapType = '';
+    }
   }
-  pad();
-  track.scrollLeft = 0;
-  window.addEventListener('resize', function(){ var i = idx(); pad(); var f = frames[i]; track.scrollLeft = f.offsetLeft + f.offsetWidth / 2 - track.clientWidth / 2; });
-  track.addEventListener('scroll', function(){ window.requestAnimationFrame(update); }, {passive:true});
+  track.scrollLeft = center(frames[N]);
+  window.addEventListener('resize', function(){ var i = idx(); track.scrollLeft = center(frames[i]); });
+  track.addEventListener('scroll', function(){
+    window.requestAnimationFrame(update);
+    clearTimeout(settle); settle = setTimeout(wrap, 160);
+  }, {passive:true});
   document.getElementById('prev').addEventListener('click', function(){ stopAuto(); go(idx()-1); });
   document.getElementById('next').addEventListener('click', function(){ stopAuto(); go(idx()+1); });
   track.addEventListener('pointerdown', stopAuto);
@@ -690,7 +707,7 @@
     auto = setInterval(function(){
       var v = track.querySelector('video');
       if (v && !v.paused) return; // let the reel play
-      var i = idx(); go(i >= frames.length-1 ? 0 : i+1);
+      go(idx()+1);
     }, 4200);
   }
 
